@@ -1,19 +1,15 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
 package config;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.util.Vector;
+import javax.swing.table.DefaultTableModel;
 
-/**
- *
- * @author USER20
- */
 public class config {
     //Connection Method to SQLITE
 public static Connection connectDB() {
@@ -53,6 +49,7 @@ public void addRecord(String sql, Object... values) {
                 pstmt.setString(i + 1, values[i].toString()); // Default to String for other types
             }
         }
+        
 
         pstmt.executeUpdate();
         System.out.println("Record added successfully!");
@@ -60,5 +57,47 @@ public void addRecord(String sql, Object... values) {
         System.out.println("Error adding record: " + e.getMessage());
     }
 }
+
+    public DefaultTableModel getRecords(String query) {
+    DefaultTableModel model = new DefaultTableModel();
+    try (Connection conn = connectDB();
+         PreparedStatement pstmt = conn.prepareStatement(query);
+         ResultSet rs = pstmt.executeQuery()) {
+
+        ResultSetMetaData metaData = rs.getMetaData();
+        int columnCount = metaData.getColumnCount();
+
+        // Get column names from DB
+        for (int i = 1; i <= columnCount; i++) {
+            model.addColumn(metaData.getColumnName(i));
+        }
+
+        // Get row data
+        while (rs.next()) {
+            Vector<Object> row = new Vector<>();
+            for (int i = 1; i <= columnCount; i++) {
+                row.add(rs.getObject(i));
+            }
+            model.addRow(row);
+        }
+    } catch (SQLException e) {
+        System.out.println("Error fetching records: " + e.getMessage());
+    }
+    return model;
+    }
+    
+    public ResultSet getData(String sql, Object... values) {
+        try {
+            Connection conn = connectDB();
+            PreparedStatement pstmt = conn.prepareStatement(sql);
+            for (int i = 0; i < values.length; i++) {
+                pstmt.setObject(i + 1, values[i]);
+            }
+            return pstmt.executeQuery();
+        } catch (SQLException e) {
+            System.out.println("Error fetching data: " + e.getMessage());
+            return null;
+        }
+    }
 
 }

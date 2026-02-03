@@ -5,10 +5,11 @@
  */
 package Main;
 
-/**
- *
- * @author Dell
- */
+import config.config;
+import java.sql.ResultSet;
+import javax.swing.JOptionPane;
+
+
 public class Login extends javax.swing.JFrame {
 
     /**
@@ -44,8 +45,7 @@ public class Login extends javax.swing.JFrame {
         jPanel3 = new javax.swing.JPanel();
         jLabel8 = new javax.swing.JLabel();
         jTextField3 = new javax.swing.JTextField();
-        jPanel4 = new javax.swing.JPanel();
-        jLabel11 = new javax.swing.JLabel();
+        jButton1 = new javax.swing.JButton();
 
         jLabel1.setText("jLabel1");
 
@@ -114,14 +114,15 @@ public class Login extends javax.swing.JFrame {
         });
         jPanel3.add(jTextField3, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 310, 250, -1));
 
-        jPanel4.setBackground(new java.awt.Color(0, 204, 255));
-        jPanel4.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        jLabel11.setFont(new java.awt.Font("Tahoma", 1, 16)); // NOI18N
-        jLabel11.setText("SUBMIT");
-        jPanel4.add(jLabel11, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 10, 100, -1));
-
-        jPanel3.add(jPanel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 360, 100, 40));
+        jButton1.setBackground(new java.awt.Color(153, 153, 153));
+        jButton1.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
+        jButton1.setText("LOGIN");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel3.add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 380, 130, 50));
 
         getContentPane().add(jPanel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 0, 370, 500));
 
@@ -140,9 +141,41 @@ public class Login extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField3ActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        config conf = new config();
+
+        // Get text from your fields
+        String user = jTextField1.getText(); // Username/Email
+        String password = jTextField2.getText(); // Password
+
+        // Query to check if the account exists and is "Active"
+        String query = "SELECT * FROM tbl_accounts WHERE email = ? AND password = ?";
+
+        try {
+            ResultSet rs = conf.getData(query, user, password);
+
+            if (rs != null && rs.next()) {
+                String status = rs.getString("status");
+
+                // Check if account is approved by Admin
+                if (!status.equals("Active")) {
+                    JOptionPane.showMessageDialog(null, "In-active Account. Please contact Admin.");
+                } else {
+                    JOptionPane.showMessageDialog(null, "Login Success!");
+
+                    // Open Landing page
+                    Landing land = new Landing();
+                    land.setVisible(true);
+                    this.dispose(); // Close login window
+                }
+            } else {
+                JOptionPane.showMessageDialog(null, "Invalid Account/Password!");
+            }
+        } catch (Exception e) {
+            System.out.println("Login Error: " + e.getMessage());
+        }
+    }//GEN-LAST:event_jButton1ActionPerformed
+
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
@@ -176,9 +209,9 @@ public class Login extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -190,7 +223,6 @@ public class Login extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JTextField jTextField1;
     private javax.swing.JTextField jTextField2;
